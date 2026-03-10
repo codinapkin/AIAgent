@@ -1,0 +1,26 @@
+import os
+
+def get_files_info(working_directory, directory="."):
+    try:
+        working_dir_abs = os.path.abspath(working_directory)
+        target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))
+        valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
+
+        if not valid_target_dir:
+            return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
+
+        if not os.path.isdir(target_dir):
+            return f'Error: "{directory}" is not a directory'
+
+        items_in_target_dir = os.listdir(target_dir)
+        str_of_items = ""
+
+        for item in items_in_target_dir:
+            path_to_item = "/".join([target_dir, item])
+            item_size = os.path.getsize(path_to_item)
+            item_is_dir = os.path.isdir(path_to_item)
+            str_of_items += f"- {item}: file_size={item_size} bytes, is_dir={item_is_dir}\n"
+        
+        return str_of_items[:-1]
+    except Exception as e:
+        return f"Error: listing folder info {e}"
